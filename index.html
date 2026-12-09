@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>300×300 Photo &amp; 300×80 Signature Resizer (BD Teletalk &amp; Govt Job) — FMOWEB</title>
+  <meta name="description" content="Free offline HTML5 Canvas photo and signature resizer for Bangladesh Govt Job, BCS, NTRCA &amp; Teletalk applications. Converts to 300x300 px (≤100 KB) and 300x80 px (≤60 KB) JPG." />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --ok: #16a34a;
+      --line: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .header {
+      background: #060b18;
+      color: #fff;
+      padding: 14px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header strong { font-size: 17px; }
+    .header strong span { color: var(--accent); }
+    .header nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+    }
+    .header a.cta { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .wrap { max-width: 820px; margin: 28px auto; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+    }
+    h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .tab {
+      padding: 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab.active { border-color: var(--primary); background: #eff6ff; color: #1d4ed8; }
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      margin-bottom: 18px;
+    }
+    .dropzone:hover { border-color: var(--primary); background: #eff6ff; }
+    .preview-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .preview-box.ready { display: block; }
+    canvas {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      max-width: 100%;
+    }
+    .meta {
+      margin: 12px 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ok);
+    }
+    .btn {
+      display: inline-block;
+      padding: 11px 22px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+    }
+    .links-row {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+    }
+    .links-row a { color: var(--primary); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <strong>FMO<span>WEB</span> &middot; Teletalk &amp; BD Job Photo Resizer</strong>
+    <nav>
+      <a href="https://fmoweb.com/tools/300x300-photo-resizer" target="_blank" rel="noopener">300×300 Tool on fmoweb.com</a>
+      <a href="https://fmoweb.com/tools/300x80-signature-resizer" target="_blank" rel="noopener">300×80 Signature</a>
+      <a href="https://fmoweb.com/tools" target="_blank" rel="noopener" class="cta">All Free Tools</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <h1>BD Govt Job &amp; Teletalk Photo / Signature Maker</h1>
+      <p class="sub">100% browser-based &amp; private — your photo never leaves your device. Automatically crops, resizes, and compresses JPG under official KB limits.</p>
+
+      <div class="tabs">
+        <button type="button" class="tab active" data-mode="photo">Photo: 300×300 px (≤ 100 KB)</button>
+        <button type="button" class="tab" data-mode="signature">Signature: 300×80 px (≤ 60 KB)</button>
+      </div>
+
+      <label class="dropzone" for="fileInput">
+        <strong style="display:block;font-size:15px;margin-bottom:4px;">Click to Upload Image (JPG, PNG, WEBP)</strong>
+        <span style="font-size:12.5px;color:#64748b;">Auto center-crop &amp; export compliant JPEG</span>
+        <input id="fileInput" type="file" accept="image/*" style="display:none;" />
+      </label>
+
+      <div id="previewBox" class="preview-box">
+        <canvas id="outCanvas"></canvas>
+        <div id="outMeta" class="meta"></div>
+        <a id="downloadLink" class="btn" download="teletalk-photo-300x300.jpg">Download JPG</a>
+      </div>
+
+      <div class="links-row">
+        <span>Need EXIF cleanup or WebP/AVIF conversion? <a href="https://fmoweb.com/tools/image-metadata-remover" target="_blank" rel="noopener">Metadata Remover</a> &middot; <a href="https://fmoweb.com/tools/image-converter" target="_blank" rel="noopener">Image Converter</a></span>
+        <span>Open-source by <a href="https://fmoweb.com" target="_blank" rel="noopener">FMOWEB</a></span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        photo: { w: 300, h: 300, maxBytes: 100 * 1024, filename: 'teletalk-photo-300x300.jpg' },
+        signature: { w: 300, h: 80, maxBytes: 60 * 1024, filename: 'teletalk-signature-300x80.jpg' },
+      };
+
+      let mode = 'photo';
+      let lastImg = null;
+      const canvas = document.getElementById('outCanvas');
+      const ctx = canvas.getContext('2d');
+      const previewBox = document.getElementById('previewBox');
+      const outMeta = document.getElementById('outMeta');
+      const downloadLink = document.getElementById('downloadLink');
+
+      document.querySelectorAll('.tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode;
+          document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (lastImg) processImage(lastImg);
+        });
+      });
+
+      document.getElementById('fileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            lastImg = img;
+            processImage(img);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function processImage(img) {
+        const spec = PRESETS[mode];
+        canvas.width = spec.w;
+        canvas.height = spec.h;
+
+        // White background for transparent PNGs
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, spec.w, spec.h);
+
+        // Cover-fit center crop
+        const srcRatio = img.width / img.height;
+        const dstRatio = spec.w / spec.h;
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (srcRatio > dstRatio) {
+          sw = img.height * dstRatio;
+          sx = (img.width - sw) / 2;
+        } else {
+          sh = img.width / dstRatio;
+          sy = (img.height - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, spec.w, spec.h);
+
+        // Find highest JPEG quality strictly <= maxBytes
+        let quality = 0.94;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        let bytes = Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 0.75);
+
+        while (bytes > spec.maxBytes && quality > 0.3) {
+          quality -= 0.05;
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+          bytes = Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 0.75);
+        }
+
+        downloadLink.href = dataUrl;
+        downloadLink.download = spec.filename;
+        outMeta.textContent = `Ready: ${spec.w}×${spec.h} px · ${(bytes / 1024).toFixed(1)} KB (JPG)`;
+        previewBox.classList.add('ready');
+      }
+    })();
+  </script>
+</body>
+</html>
