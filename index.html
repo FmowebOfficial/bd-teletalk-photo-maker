@@ -57,6 +57,7 @@
     h1 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
     .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
     .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    @media (max-width: 520px) { .tabs { grid-template-columns: 1fr; } }
     .tab {
       padding: 12px;
       border: 1.5px solid #cbd5e1;
@@ -68,15 +69,22 @@
     }
     .tab.active { border-color: var(--primary); background: #eff6ff; color: #1d4ed8; }
     .dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
       border: 2px dashed #94a3b8;
       border-radius: 14px;
-      padding: 28px 16px;
+      padding: 32px 16px;
       text-align: center;
       cursor: pointer;
       background: #f8fafc;
       margin-bottom: 18px;
+      transition: border-color 0.2s, background-color 0.2s;
     }
-    .dropzone:hover { border-color: var(--primary); background: #eff6ff; }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: #eff6ff; }
     .preview-box {
       display: none;
       margin-top: 16px;
@@ -145,8 +153,8 @@
         <button type="button" class="tab" data-mode="signature">Signature: 300×80 px (≤ 60 KB)</button>
       </div>
 
-      <label class="dropzone" for="fileInput">
-        <strong style="display:block;font-size:15px;margin-bottom:4px;">Click to Upload Image (JPG, PNG, WEBP)</strong>
+      <label id="dropzone" class="dropzone" for="fileInput">
+        <strong style="font-size:15px;">Click or Drag &amp; Drop Image (JPG, PNG, WEBP)</strong>
         <span style="font-size:12.5px;color:#64748b;">Auto center-crop &amp; export compliant JPEG</span>
         <input id="fileInput" type="file" accept="image/*" style="display:none;" />
       </label>
@@ -188,9 +196,8 @@
         });
       });
 
-      document.getElementById('fileInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+      function loadFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
@@ -201,6 +208,26 @@
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
+      }
+
+      document.getElementById('fileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        loadFile(file);
+      });
+
+      const dropzone = document.getElementById('dropzone');
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dragover');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        loadFile(file);
       });
 
       function processImage(img) {
